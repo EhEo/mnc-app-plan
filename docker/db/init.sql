@@ -212,6 +212,7 @@ CREATE TABLE plan_production (
     month INTEGER NOT NULL CHECK (month BETWEEN 1 AND 12),
     plan_qty INTEGER NOT NULL DEFAULT 0,
     equipment_hours NUMERIC(12,4),
+    equip_count NUMERIC(8,2),
     override_qty INTEGER,
     override_reason TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW(),

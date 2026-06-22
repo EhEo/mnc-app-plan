@@ -22,7 +22,8 @@ interface ProductionPlanRow {
   year: number;
   month: number;
   plan_qty: number;
-  equipment_hours: number;
+  equipment_hours: number | null;
+  equip_count: number | null;
   override_qty: number | null;
   override_reason: string | null;
 }
@@ -97,7 +98,11 @@ export function ProductionPlan() {
     },
     {
       title: '설비시간', dataIndex: 'equipment_hours', width: 100, align: 'right' as const,
-      render: (v: number) => v?.toLocaleString(undefined, { maximumFractionDigits: 1 }) ?? '-',
+      render: (v: number | null) => v != null ? v.toLocaleString(undefined, { maximumFractionDigits: 1 }) : '-',
+    },
+    {
+      title: '필요설비(대)', dataIndex: 'equip_count', width: 110, align: 'right' as const,
+      render: (v: number | null) => v != null ? v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-',
     },
     {
       title: '오버라이드수량', dataIndex: 'override_qty', width: 140,

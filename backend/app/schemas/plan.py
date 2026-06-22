@@ -64,6 +64,7 @@ class ProductionPlanResponse(BaseModel):
     month: int
     plan_qty: int
     equipment_hours: Optional[float] = None
+    equip_count: Optional[float] = None
     override_qty: Optional[int] = None
     override_reason: Optional[str] = None
     model_config = {"from_attributes": True}
