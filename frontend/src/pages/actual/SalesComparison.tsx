@@ -62,8 +62,8 @@ export function SalesComparison() {
     {
       title: '수량 (EA)',
       children: [
-        { title: '계획', dataIndex: 'plan_qty', width: 100, align: 'right' as const, render: fmt },
-        { title: '실적', dataIndex: 'act_qty', width: 100, align: 'right' as const, render: fmt },
+        { title: '계획', dataIndex: 'plan_qty', width: 100, align: 'right' as const, render: (v: number) => fmt(v) },
+        { title: '실적', dataIndex: 'act_qty', width: 100, align: 'right' as const, render: (v: number) => fmt(v) },
         {
           title: '차이', dataIndex: 'qty_variance', width: 110, align: 'right' as const,
           render: (v: number) => <VarianceTag value={v} />,
@@ -94,7 +94,9 @@ export function SalesComparison() {
     return { label: `${y}년`, value: y };
   });
 
-  const hasActData = data.some((r) => r.act_qty > 0 || r.act_amount > 0);
+  const hasData = data.some(
+    (r) => r.plan_qty > 0 || r.plan_amount > 0 || r.act_qty > 0 || r.act_amount > 0,
+  );
 
   return (
     <div>
@@ -108,8 +110,8 @@ export function SalesComparison() {
         <Select style={{ width: 120 }} value={year} onChange={setYear} options={yearOptions} />
       </Space>
       <Spin spinning={loading}>
-        {!hasActData && !loading ? (
-          <Empty description="실적 데이터가 없습니다. 실적 업로드 후 조회하세요." />
+        {!hasData && !loading ? (
+          <Empty description="조회된 데이터가 없습니다." />
         ) : (
           <Table
             rowKey="month"
