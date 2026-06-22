@@ -10,11 +10,12 @@ from app.schemas.plan import (
     LaborFixedPlanCreate, LaborFixedPlanResponse, LaborDirectPlanResponse,
     OutsourcingPlanResponse, ExpensePlanResponse,
     InvestmentPlanCreate, InvestmentPlanResponse,
+    FaLoanCreate, FaLoanResponse,
 )
 from app.schemas.common import APIResponse
 from app.models.plan import (
     PlanProduction, PlanMaterial, PlanLaborFixed, PlanLaborDirect,
-    PlanOutsourcing, PlanExpense, PlanInvestment, PlanVersion,
+    PlanOutsourcing, PlanExpense, PlanInvestment, PlanFaLoan, PlanVersion,
 )
 from app.utils.deps import get_current_user
 
@@ -102,6 +103,20 @@ async def list_investment(version_id: int, db: AsyncSession = Depends(get_db)):
 async def create_investment(version_id: int, data: InvestmentPlanCreate, db: AsyncSession = Depends(get_db), current_user=Depends(get_current_user)):
     total = data.qty * data.unit_price_usd if data.unit_price_usd else None
     obj = PlanInvestment(version_id=version_id, **data.model_dump(), total_usd=total)
+    db.add(obj)
+    await db.flush()
+    await db.refresh(obj)
+    return obj
+
+
+# ── 고정자산 대출 (FA Loan) ──
+@router.get("/fa-loan/{version_id}", response_model=List[FaLoanResponse])
+async def list_fa_loan(version_id: int, db: AsyncSession = Depends(get_db)):
+    return (await db.execute(select(PlanFaLoan).where(PlanFaLoan.version_id == version_id))).scalars().all()
+
+@router.post("/fa-loan/{version_id}", response_model=FaLoanResponse)
+async def create_fa_loan(version_id: int, data: FaLoanCreate, db: AsyncSession = Depends(get_db), current_user=Depends(get_current_user)):
+    obj = PlanFaLoan(version_id=version_id, **data.model_dump())
     db.add(obj)
     await db.flush()
     await db.refresh(obj)
