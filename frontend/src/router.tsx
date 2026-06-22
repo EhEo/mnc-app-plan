@@ -13,6 +13,11 @@ const ProcessList = lazy(() => import('@/pages/master/ProcessList').then((m) => 
 const WorkstationList = lazy(() => import('@/pages/master/WorkstationList').then((m) => ({ default: m.WorkstationList })));
 const MaterialList = lazy(() => import('@/pages/master/MaterialList').then((m) => ({ default: m.MaterialList })));
 const LaborRateList = lazy(() => import('@/pages/master/LaborRateList').then((m) => ({ default: m.LaborRateList })));
+const EquipmentList = lazy(() => import('@/pages/master/EquipmentList').then((m) => ({ default: m.EquipmentList })));
+const FxRateList = lazy(() => import('@/pages/master/FxRateList').then((m) => ({ default: m.FxRateList })));
+const WsUphList = lazy(() => import('@/pages/master/WsUphList').then((m) => ({ default: m.WsUphList })));
+const ItemRoutingList = lazy(() => import('@/pages/master/ItemRoutingList').then((m) => ({ default: m.ItemRoutingList })));
+const ItemPriceList = lazy(() => import('@/pages/master/ItemPriceList').then((m) => ({ default: m.ItemPriceList })));
 const SalesPlan = lazy(() => import('@/pages/plan/SalesPlan').then((m) => ({ default: m.SalesPlan })));
 const ProductionPlan = lazy(() => import('@/pages/plan/ProductionPlan').then((m) => ({ default: m.ProductionPlan })));
 const MaterialPlan = lazy(() => import('@/pages/plan/MaterialPlan').then((m) => ({ default: m.MaterialPlan })));
@@ -60,6 +65,11 @@ export function AppRouter() {
           <Route path="/master/workstations" element={<WorkstationList />} />
           <Route path="/master/materials" element={<MaterialList />} />
           <Route path="/master/labor-rates" element={<LaborRateList />} />
+          <Route path="/master/equipment" element={<EquipmentList />} />
+          <Route path="/master/fx-rates" element={<FxRateList />} />
+          <Route path="/master/ws-uph" element={<WsUphList />} />
+          <Route path="/master/item-routing" element={<ItemRoutingList />} />
+          <Route path="/master/item-prices" element={<ItemPriceList />} />
           <Route path="/plan/sales" element={<SalesPlan />} />
           <Route path="/plan/production" element={<ProductionPlan />} />
           <Route path="/plan/material" element={<MaterialPlan />} />

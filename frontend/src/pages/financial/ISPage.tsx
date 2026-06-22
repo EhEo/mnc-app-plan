@@ -31,11 +31,13 @@ const ACCOUNT_ORDER = [
   '영업외손익',
   '이자비용',
   '세전이익',
+  '법인세',
+  '당기순이익',
 ];
 
-const SUBTOTAL_ACCOUNTS = new Set(['매출총이익', '영업이익', '세전이익']);
-const PROFIT_ACCOUNTS = new Set(['매출액', '매출총이익', '영업이익', '세전이익']);
-const LOSS_ACCOUNTS = new Set(['매출원가', '판관비', '이자비용']);
+const SUBTOTAL_ACCOUNTS = new Set(['매출총이익', '영업이익', '세전이익', '당기순이익']);
+const PROFIT_ACCOUNTS = new Set(['매출액', '매출총이익', '영업이익', '세전이익', '당기순이익']);
+const LOSS_ACCOUNTS = new Set(['매출원가', '판관비', '이자비용', '법인세']);
 
 function formatUsd(value: number): string {
   return value.toLocaleString('en-US', { minimumFractionDigits: 2 });

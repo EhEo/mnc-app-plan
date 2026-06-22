@@ -169,13 +169,31 @@ class ISEngine(BaseEngine):
 
         # ── 8. 세전이익 ──
         all_months = all_months | set(nonop_by_month.keys()) | set(interest_by_month.keys())
+        pretax_by_month: dict[int, Decimal] = {}
         for month in all_months:
             pretax = (
                 op_profit.get(month, Decimal("0"))
                 - nonop_by_month.get(month, Decimal("0"))
                 - interest_by_month.get(month, Decimal("0"))
             )
+            pretax_by_month[month] = pretax
             await self._upsert_is(db, version_id, year, month, "세전이익", pretax)
+            count += 1
+
+        # ── 9. 법인세 (베트남 20%, 적자 달 0 처리) ──
+        TAX_RATE = Decimal("0.20")
+        tax_by_month: dict[int, Decimal] = {}
+        for month in all_months:
+            pretax = pretax_by_month.get(month, Decimal("0"))
+            tax = max(pretax, Decimal("0")) * TAX_RATE
+            tax_by_month[month] = tax
+            await self._upsert_is(db, version_id, year, month, "법인세", tax)
+            count += 1
+
+        # ── 10. 당기순이익 ──
+        for month in all_months:
+            net = pretax_by_month.get(month, Decimal("0")) - tax_by_month.get(month, Decimal("0"))
+            await self._upsert_is(db, version_id, year, month, "당기순이익", net)
             count += 1
 
         return {"calculated": count}
