@@ -9,6 +9,7 @@ import {
   BranchesOutlined,
   UserOutlined,
   LogoutOutlined,
+  BarChartOutlined,
 } from '@ant-design/icons';
 import { Dropdown, message } from 'antd';
 import type { MenuDataItem } from '@ant-design/pro-components';
@@ -56,6 +57,15 @@ const menuData: MenuDataItem[] = [
       { path: '/master/ws-uph', name: 'UPH 관리' },
       { path: '/master/item-routing', name: '품목라우팅' },
       { path: '/master/item-prices', name: '품목단가' },
+    ],
+  },
+  {
+    path: '/actual',
+    name: '실적관리',
+    icon: <BarChartOutlined />,
+    children: [
+      { path: '/actual/upload', name: '실적 업로드' },
+      { path: '/actual/sales', name: '매출 비교' },
     ],
   },
   { path: '/versions', name: '버전관리', icon: <BranchesOutlined /> },

@@ -29,6 +29,8 @@ const FaLoanPlan = lazy(() => import('@/pages/plan/FaLoanPlan').then((m) => ({ d
 const ISPage = lazy(() => import('@/pages/financial/ISPage').then((m) => ({ default: m.ISPage })));
 const CFPage = lazy(() => import('@/pages/financial/CFPage').then((m) => ({ default: m.CFPage })));
 const Versions = lazy(() => import('@/pages/Versions').then((m) => ({ default: m.Versions })));
+const ActualUpload = lazy(() => import('@/pages/actual/ActualUpload').then((m) => ({ default: m.ActualUpload })));
+const SalesComparison = lazy(() => import('@/pages/actual/SalesComparison').then((m) => ({ default: m.SalesComparison })));
 
 function Loading() {
   return (
@@ -80,6 +82,8 @@ export function AppRouter() {
           <Route path="/plan/fa-loan" element={<FaLoanPlan />} />
           <Route path="/financial/is" element={<ISPage />} />
           <Route path="/financial/cf" element={<CFPage />} />
+          <Route path="/actual/upload" element={<ActualUpload />} />
+          <Route path="/actual/sales" element={<SalesComparison />} />
           <Route path="/versions" element={<Versions />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
