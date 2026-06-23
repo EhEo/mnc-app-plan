@@ -55,3 +55,15 @@ yarn-error.log*
 .playwright-mcp/
 .kilocode/
 .mcp.json
+
+# 오케스트레이터 스캐폴딩 (로컬 AI 도구 설정)
+_shared/
+_templates/
+CLAUDE.md
+
+# 스크래치 / 일회성 스크립트
+-w
+backend/fix_hash*.py
+
+# 대용량·민감 참고자료 (BIZ Plan 원본 엑셀)
+doc/참고자료/
