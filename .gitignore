@@ -47,6 +47,7 @@ yarn-error.log*
 
 # 스크린샷 및 산출물 (검증용 이미지)
 /*.png
+/screenshots/
 
 # 로컬 에이전트 / 도구 설정
 .agents-dev/
