@@ -25,3 +25,31 @@ class SalesComparisonRow(BaseModel):
     act_amount: float = 0.0
     qty_variance: int = 0
     amount_variance: float = 0.0
+
+
+class ProductionComparisonRow(BaseModel):
+    month: int
+    plan_qty: int = 0
+    act_qty: int = 0
+    qty_variance: int = 0
+
+
+class ExpenseComparisonRow(BaseModel):
+    month: int
+    plan_amount: float = 0.0
+    act_amount: float = 0.0
+    amount_variance: float = 0.0
+
+
+class InvestmentComparisonRow(BaseModel):
+    month: int
+    plan_amount: float = 0.0
+    act_amount: float = 0.0
+    amount_variance: float = 0.0
+
+
+class CashflowComparisonRow(BaseModel):
+    month: int
+    plan_amount: float = 0.0
+    act_amount: float = 0.0
+    amount_variance: float = 0.0

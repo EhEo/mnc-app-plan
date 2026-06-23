@@ -31,6 +31,10 @@ const CFPage = lazy(() => import('@/pages/financial/CFPage').then((m) => ({ defa
 const Versions = lazy(() => import('@/pages/Versions').then((m) => ({ default: m.Versions })));
 const ActualUpload = lazy(() => import('@/pages/actual/ActualUpload').then((m) => ({ default: m.ActualUpload })));
 const SalesComparison = lazy(() => import('@/pages/actual/SalesComparison').then((m) => ({ default: m.SalesComparison })));
+const ProductionComparison = lazy(() => import('@/pages/actual/ProductionComparison').then((m) => ({ default: m.ProductionComparison })));
+const ExpenseComparison = lazy(() => import('@/pages/actual/ExpenseComparison').then((m) => ({ default: m.ExpenseComparison })));
+const InvestmentComparison = lazy(() => import('@/pages/actual/InvestmentComparison').then((m) => ({ default: m.InvestmentComparison })));
+const CashflowComparison = lazy(() => import('@/pages/actual/CashflowComparison').then((m) => ({ default: m.CashflowComparison })));
 
 function Loading() {
   return (
@@ -84,6 +88,10 @@ export function AppRouter() {
           <Route path="/financial/cf" element={<CFPage />} />
           <Route path="/actual/upload" element={<ActualUpload />} />
           <Route path="/actual/sales" element={<SalesComparison />} />
+          <Route path="/actual/production" element={<ProductionComparison />} />
+          <Route path="/actual/expense" element={<ExpenseComparison />} />
+          <Route path="/actual/investment" element={<InvestmentComparison />} />
+          <Route path="/actual/cashflow" element={<CashflowComparison />} />
           <Route path="/versions" element={<Versions />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

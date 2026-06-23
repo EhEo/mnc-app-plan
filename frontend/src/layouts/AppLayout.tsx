@@ -66,6 +66,10 @@ const menuData: MenuDataItem[] = [
     children: [
       { path: '/actual/upload', name: '실적 업로드' },
       { path: '/actual/sales', name: '매출 비교' },
+      { path: '/actual/production', name: '생산 비교' },
+      { path: '/actual/expense', name: '원가 비교' },
+      { path: '/actual/investment', name: '투자 비교' },
+      { path: '/actual/cashflow', name: '자금 비교' },
     ],
   },
   { path: '/versions', name: '버전관리', icon: <BranchesOutlined /> },

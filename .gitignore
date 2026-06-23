@@ -25,3 +25,33 @@ tasks/*
 # 프로젝트 특화 교훈 — 작성자 사적 누적물, git 추적 안 함 (폴더만 유지)
 _local/*
 !_local/.gitkeep
+
+# Python 빌드 산물
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / 프론트엔드 빌드 산물
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# 환경/의존성 잠금 파일 외 빌드 결과 (필요시 별도 추적)
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 스크린샷 및 산출물 (검증용 이미지)
+/*.png
+
+# 로컬 에이전트 / 도구 설정
+.agents-dev/
+.claude/
+.omc/
+.playwright-mcp/
+.kilocode/
+.mcp.json

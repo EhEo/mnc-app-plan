@@ -55,19 +55,12 @@ export function ActualUpload() {
     }
   };
 
-  const handleDownloadTemplate = () => {
-    const lines = [
-      '# 실적 업로드 Excel 템플릿 안내',
-      '',
-      '파일에 아래 시트명으로 각 시트를 생성하세요.',
-      '',
-      ...SHEET_FORMAT.map((f) => `시트명: ${f.sheet}\n컬럼: ${f.columns}`),
-    ].join('\n');
-    const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
+  const handleDownloadTemplate = async () => {
+    const res = await apiClient.get('/actuals/template', { responseType: 'blob' });
+    const url = URL.createObjectURL(new Blob([res.data]));
     const a = document.createElement('a');
     a.href = url;
-    a.download = '실적업로드_안내.txt';
+    a.download = '실적업로드_양식.xlsx';
     a.click();
     URL.revokeObjectURL(url);
   };

@@ -5,12 +5,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 import openpyxl
 
+from fastapi.responses import StreamingResponse
+from sqlalchemy import extract
+
 from app.database import get_db
 from app.models.actual import ActSales, ActProduction, ActExpense, ActIS, ActCF
 from app.models.master import Item
-from app.models.plan import PlanSales
+from app.models.plan import PlanSales, PlanProduction, PlanExpense, PlanInvestment, PlanCF
 from app.schemas.actual import (
     ActualUploadResponse, SheetUploadResult, SalesComparisonRow,
+    ProductionComparisonRow, ExpenseComparisonRow, InvestmentComparisonRow, CashflowComparisonRow,
 )
 
 router = APIRouter(prefix="/actuals", tags=["actuals"])
@@ -271,3 +275,180 @@ async def get_sales_comparison(
             amount_variance=act_amount - plan_amount,
         ))
     return result
+
+
+@router.get("/comparison/production", response_model=list[ProductionComparisonRow])
+async def get_production_comparison(
+    version_id: int = Query(...),
+    year: int = Query(...),
+    db: AsyncSession = Depends(get_db),
+):
+    """생산 계획 vs 실적 월별 수량 비교"""
+    plan_rows = {
+        r.month: r
+        for r in (await db.execute(
+            select(PlanProduction.month, func.sum(PlanProduction.plan_qty).label("plan_qty"))
+            .where(PlanProduction.version_id == version_id, PlanProduction.year == year)
+            .group_by(PlanProduction.month)
+        )).all()
+    }
+    act_rows = {
+        r.month: r
+        for r in (await db.execute(
+            select(ActProduction.month, func.sum(ActProduction.qty).label("act_qty"))
+            .where(ActProduction.year == year)
+            .group_by(ActProduction.month)
+        )).all()
+    }
+    result = []
+    for month in range(1, 13):
+        p = plan_rows.get(month)
+        a = act_rows.get(month)
+        plan_qty = int(p.plan_qty) if p and p.plan_qty else 0
+        act_qty = int(a.act_qty) if a and a.act_qty else 0
+        result.append(ProductionComparisonRow(
+            month=month, plan_qty=plan_qty, act_qty=act_qty,
+            qty_variance=act_qty - plan_qty,
+        ))
+    return result
+
+
+@router.get("/comparison/expense", response_model=list[ExpenseComparisonRow])
+async def get_expense_comparison(
+    version_id: int = Query(...),
+    year: int = Query(...),
+    db: AsyncSession = Depends(get_db),
+):
+    """원가 계획 vs 실적 월별 금액 비교"""
+    plan_rows = {
+        r.month: r
+        for r in (await db.execute(
+            select(PlanExpense.month, func.sum(PlanExpense.amount_usd).label("plan_amount"))
+            .where(PlanExpense.version_id == version_id, PlanExpense.year == year)
+            .group_by(PlanExpense.month)
+        )).all()
+    }
+    act_rows = {
+        r.month: r
+        for r in (await db.execute(
+            select(ActExpense.month, func.sum(ActExpense.amount_usd).label("act_amount"))
+            .where(ActExpense.year == year)
+            .group_by(ActExpense.month)
+        )).all()
+    }
+    result = []
+    for month in range(1, 13):
+        p = plan_rows.get(month)
+        a = act_rows.get(month)
+        plan_amount = float(p.plan_amount) if p and p.plan_amount else 0.0
+        act_amount = float(a.act_amount) if a and a.act_amount else 0.0
+        result.append(ExpenseComparisonRow(
+            month=month, plan_amount=plan_amount, act_amount=act_amount,
+            amount_variance=act_amount - plan_amount,
+        ))
+    return result
+
+
+@router.get("/comparison/investment", response_model=list[InvestmentComparisonRow])
+async def get_investment_comparison(
+    version_id: int = Query(...),
+    year: int = Query(...),
+    db: AsyncSession = Depends(get_db),
+):
+    """투자 계획(plan_investment) vs 실적(act_is 투자:*) 월별 금액 비교"""
+    plan_rows = {
+        int(r.month): r
+        for r in (await db.execute(
+            select(
+                extract("month", PlanInvestment.acquisition_date).label("month"),
+                func.sum(PlanInvestment.total_usd).label("plan_amount"),
+            )
+            .where(
+                PlanInvestment.version_id == version_id,
+                extract("year", PlanInvestment.acquisition_date) == year,
+            )
+            .group_by(extract("month", PlanInvestment.acquisition_date))
+        )).all()
+    }
+    act_rows = {
+        r.month: r
+        for r in (await db.execute(
+            select(ActIS.month, func.sum(ActIS.amount_usd).label("act_amount"))
+            .where(ActIS.year == year, ActIS.account.like("투자:%"))
+            .group_by(ActIS.month)
+        )).all()
+    }
+    result = []
+    for month in range(1, 13):
+        p = plan_rows.get(month)
+        a = act_rows.get(month)
+        plan_amount = float(p.plan_amount) if p and p.plan_amount else 0.0
+        act_amount = float(a.act_amount) if a and a.act_amount else 0.0
+        result.append(InvestmentComparisonRow(
+            month=month, plan_amount=plan_amount, act_amount=act_amount,
+            amount_variance=act_amount - plan_amount,
+        ))
+    return result
+
+
+@router.get("/comparison/cashflow", response_model=list[CashflowComparisonRow])
+async def get_cashflow_comparison(
+    version_id: int = Query(...),
+    year: int = Query(...),
+    db: AsyncSession = Depends(get_db),
+):
+    """자금 계획 vs 실적 월별 금액 비교"""
+    plan_rows = {
+        r.month: r
+        for r in (await db.execute(
+            select(PlanCF.month, func.sum(PlanCF.amount_usd).label("plan_amount"))
+            .where(PlanCF.version_id == version_id, PlanCF.year == year)
+            .group_by(PlanCF.month)
+        )).all()
+    }
+    act_rows = {
+        r.month: r
+        for r in (await db.execute(
+            select(ActCF.month, func.sum(ActCF.amount_usd).label("act_amount"))
+            .where(ActCF.year == year)
+            .group_by(ActCF.month)
+        )).all()
+    }
+    result = []
+    for month in range(1, 13):
+        p = plan_rows.get(month)
+        a = act_rows.get(month)
+        plan_amount = float(p.plan_amount) if p and p.plan_amount else 0.0
+        act_amount = float(a.act_amount) if a and a.act_amount else 0.0
+        result.append(CashflowComparisonRow(
+            month=month, plan_amount=plan_amount, act_amount=act_amount,
+            amount_variance=act_amount - plan_amount,
+        ))
+    return result
+
+
+@router.get("/template")
+async def download_template():
+    """실적 업로드용 Excel 양식 파일 다운로드"""
+    wb = openpyxl.Workbook()
+    wb.remove(wb.active)
+
+    sheets = [
+        ("매출", ["연도", "월", "품목코드", "수량", "금액(USD)"]),
+        ("생산", ["연도", "월", "품목코드", "수량"]),
+        ("원가", ["연도", "월", "구분", "계정", "금액(USD)"]),
+        ("투자", ["연도", "월", "항목명", "금액(USD)"]),
+        ("자금", ["연도", "월", "구분", "계정", "금액(USD)"]),
+    ]
+    for sheet_name, headers in sheets:
+        ws = wb.create_sheet(title=sheet_name)
+        ws.append(headers)
+
+    buf = io.BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    return StreamingResponse(
+        buf,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename*=UTF-8''%EC%8B%A4%EC%A0%81%EC%97%85%EB%A1%9C%EB%93%9C_%EC%96%91%EC%8B%9D.xlsx"},
+    )
